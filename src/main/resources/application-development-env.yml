@@ -115,6 +115,7 @@ spring:
               client-authentication-methods:
                 - none # Client público sem autenticação
               redirect-uris:
+                - https://oauth.pstmn.io/v1/callback
                 - http://admin.algashop.local:4200
                 - http://admin.algashop.local:4200/silent-refresh.html
               post-logout-redirect-uris:

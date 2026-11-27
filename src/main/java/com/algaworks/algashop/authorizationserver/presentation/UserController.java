@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
 import java.util.UUID;
 
 @RestController
@@ -47,7 +48,7 @@ public class UserController {
 
     @SecurityAnnotations.CanWriteUser
     @PutMapping("/{userId}")
-    public AuthUserOutput update(@PathVariable UUID userId, @RequestBody AuthUserUpdateInput input) {
+    public AuthUserOutput update(@PathVariable UUID userId, @RequestBody AuthUserUpdateInput input) throws AccessDeniedException {
         return managementService.updateUser(userId, input);
     }
 

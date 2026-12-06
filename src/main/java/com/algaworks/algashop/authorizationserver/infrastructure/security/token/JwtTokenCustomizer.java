@@ -1,5 +1,6 @@
 package com.algaworks.algashop.authorizationserver.infrastructure.security.token;
 
+import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserType;
 import com.algaworks.algashop.authorizationserver.infrastructure.security.oidc.OidcUserInfoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class JwtTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingContext> {
 
     private final OidcUserInfoService oidcUserInfoService;
+    private final ScopePolicyService scopePolicyService;
 
     @Override
     public void customize(JwtEncodingContext context) {
@@ -36,6 +38,14 @@ public class JwtTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingCont
 
     private void customizeAccessToken(JwtEncodingContext context) {
         OidcUserInfo oidcUserInfo = loadUser(context);
+        String role = oidcUserInfo.getClaimAsString("type");
+
+        scopePolicyService.resolveScopes(
+                AuthUserType.valueOf(role),
+                context.getRegisteredClient().getClientId(),
+                context.getAuthorizedScopes()
+        );
+
         context.getClaims().subject(oidcUserInfo.getSubject());
         context.getClaims().claim("roles", oidcUserInfo.getClaimAsString("type"));
     }

@@ -15,7 +15,10 @@ import org.springframework.security.oauth2.server.authorization.authentication.O
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationToken;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -42,11 +45,32 @@ public class AuthUserClientAccessPolicyValidator implements Consumer<OAuth2Autho
             OAuth2Error oAuth2Error = new OAuth2Error(OAuth2ErrorCodes.ACCESS_DENIED, "The Authenticated user is not allowed to access the client", null);
 
             var codeRequest = buildCodeRequest(authentication,principal);
-            throw new OAuth2AuthorizationCodeRequestAuthenticationException(oAuth2Error, authentication);
+            throw new OAuth2AuthorizationCodeRequestAuthenticationException(oAuth2Error, codeRequest);
+        }
+        Set<String> unauthorizedScopes = getUnauthorizedScopes(authentication, authUser.getType());
+
+        if (!unauthorizedScopes.isEmpty()) {
+            OAuth2Error error = new OAuth2Error(OAuth2ErrorCodes.INVALID_SCOPE,
+                    "The authenticated user type is not " +
+                            "allowed to use this scopes: " + unauthorizedScopes, null);
+            var codeRequest = buildCodeRequest(authentication, principal);
+            throw new OAuth2AuthorizationCodeRequestAuthenticationException(error, codeRequest);
         }
     }
 
-private OAuth2AuthorizationCodeRequestAuthenticationToken buildCodeRequest(OAuth2AuthorizationCodeRequestAuthenticationToken authentication, Authentication principal) {
+    private Set<String> getUnauthorizedScopes(
+            OAuth2AuthorizationCodeRequestAuthenticationToken authentication,
+            AuthUserType type) {
+        Set<String> originalScopes = authentication.getScopes();
+        Set<String> filteredScopes = scopePolicyService.resolveScopes(type,
+                authentication.getClientId(), originalScopes);
+        HashSet<String> result = new HashSet<>(originalScopes);
+        result.removeAll(filteredScopes);
+        return result;
+    }
+
+
+    private OAuth2AuthorizationCodeRequestAuthenticationToken buildCodeRequest(OAuth2AuthorizationCodeRequestAuthenticationToken authentication, Authentication principal) {
         var resultToken = new OAuth2AuthorizationCodeRequestAuthenticationToken(
                 authentication.getAuthorizationUri(),
                 authentication.getClientId(),

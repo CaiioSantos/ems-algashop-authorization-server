@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -23,7 +25,7 @@ public class JdbcAuthUserClientScopesQueryService implements AuthUserClientScope
 
     @Override
     public Set<String> findAllowedScopesByRoles(AuthUserType authUserType, String clientId) {
-        jdbcOperations.queryForList(QUERY, String.class, authUserType.name(), clientId);
-        return Set.of();
+        List<String> scopes = jdbcOperations.queryForList(QUERY, String.class, authUserType.name(), clientId);
+        return new HashSet<>(scopes);
     }
 }

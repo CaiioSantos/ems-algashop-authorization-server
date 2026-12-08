@@ -5,6 +5,7 @@ import com.algaworks.algashop.authorizationserver.infrastructure.security.query.
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -14,15 +15,20 @@ public class ScopePolicyService {
 
     private final AuthUserClientScopesQueryService authUserClientScopesQueryService;
 
-    public Set<String> resolveScopes(AuthUserType authUserType, String clientId, Set<String> requestedScopes) {
-        Set<String> allowedScopesByRoles = authUserClientScopesQueryService.findAllowedScopesByRoles(authUserType, clientId);
+    public Set<String> resolveScopes(AuthUserType authUserType, String clientId, Set<String> authorizedScopes) {
 
-        if (requestedScopes == null || requestedScopes.isEmpty()) {
-            return allowedScopesByRoles;
+        if (authorizedScopes.isEmpty()) {
+            return new HashSet<>();
         }
 
-        return allowedScopesByRoles.stream()
-                .filter(requestedScopes::contains)
+        Set<String> allowedScopes = authUserClientScopesQueryService.findAllowedScopesByRoles(authUserType, clientId);
+
+        if (allowedScopes.isEmpty()) {
+            return new HashSet<>();
+        }
+
+        return authorizedScopes.stream()
+                .filter(allowedScopes::contains)
                 .collect(Collectors.toSet());
     }
 }

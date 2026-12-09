@@ -55,7 +55,10 @@ public class AuthorizationServerSecurityConfig {
                                         logout.logoutResponseHandler(oidcLogoutAuthenticationSuccessHandler))
                                 .userInfoEndpoint(
                                     userInfo -> userInfo.userInfoMapper(userInfoMapper)))
-                            .authorizationEndpoint(endpoint -> endpoint.authenticationProviders(this::customerAuthenticationProvider));
+                            .authorizationEndpoint(endpoint ->
+                                    endpoint.authenticationProviders(this::customerAuthenticationProvider)
+                                            .consentPage("/oauth2/consent")
+                            );
                 })
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
@@ -90,8 +93,13 @@ public class AuthorizationServerSecurityConfig {
     @Bean
     @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults());
+        http.authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/login", "/forgot-password", "/css/**", "/img/**", "/js/**",
+                                "/favicon.ico").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(c -> c.loginPage("/login")
+                        .defaultSuccessUrl(algashopSecurityProperties.getDefaultRedirectUri())
+                        .permitAll());
         return http.build();
     }
 }

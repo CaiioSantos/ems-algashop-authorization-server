@@ -32,6 +32,9 @@ public class AlgashopSecurityProperties {
     @Valid
     private CspProperties csp;
 
+    @NotBlank
+    private String defaultRedirectUri;
+
     @Data
     @NoArgsConstructor
     public static class CorsProperties {

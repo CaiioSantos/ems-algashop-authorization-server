@@ -1,6 +1,6 @@
 package com.algaworks.algashop.authorizationserver.application.user.query;
 
-import com.algaworks.algashop.authorizationserver.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.authorizationserver.application.security.SecurityChecks;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserRepository;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserType;
@@ -40,7 +40,7 @@ class AuthUserQueryServiceIT {
 
     // Needed by the auditing configuration; no authenticated user in these tests
     @MockitoBean
-    private SecurityCheckApplicationService securityCheckApplicationService;
+    private SecurityChecks securityChecks;
 
     @BeforeEach
     void setUp() {

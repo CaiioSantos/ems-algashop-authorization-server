@@ -1,17 +1,13 @@
 package com.algaworks.algashop.authorizationserver.application.user.management;
 
-import com.algaworks.algashop.authorizationserver.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.authorizationserver.application.security.SecurityChecks;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
-import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserQueryService;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserRepository;
-import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserType;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.RandomStringUtils;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,10 +22,10 @@ public class AuthUserManagementApplicationService {
 
     private final AuthUserRepository authUserRepository;
     private final PasswordEncoder passwordEncoder;
-    private final SecurityCheckApplicationService securityCheckApplicationService;
+    private final SecurityChecks securityChecks;
 
     public AuthUserOutput createUser(AuthUserInput input) {
-        if (!securityCheckApplicationService.canRegisterUserOfType(input.getType())) {
+        if (!securityChecks.canRegisterUserOfType(input.getType())) {
             throw new AuthUserTypeNotAllowedException("Cannot register user of type: " + input.getType());
         }
 
@@ -65,11 +61,11 @@ public class AuthUserManagementApplicationService {
     }
 
     private void verifyCanEditUser(AuthUser user, @NotNull AuthUserUpdateInput input) throws AccessDeniedException {
-        if (!securityCheckApplicationService.canEditUser(user.getType(), user.getId())) {
+        if (!securityChecks.canEditUser(user.getType(), user.getId())) {
             throw new AccessDeniedException("Cannot edit user of type: " + user.getType());
         }
 
-        if (!securityCheckApplicationService.canChangeUserType(user.getType(), input.getType())) {
+        if (!securityChecks.canChangeUserType(user.getType(), input.getType())) {
             throw new AccessDeniedException("Cannot change user type from " + user.getType() + " to " + input.getType());
         }
     }

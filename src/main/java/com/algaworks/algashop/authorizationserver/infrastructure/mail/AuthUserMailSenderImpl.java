@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMailMessage;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -24,6 +25,7 @@ public class AuthUserMailSenderImpl implements AuthUserMailSender {
     private final UserAccountProperties properties;
 
     @Override
+    @Async
     public void sendActivationMail(AuthUser user, String activationToken) {
         log.info("Sending activation mail to {} with token {}", user.getEmail(), activationToken);
         String subject = "AlgaShop - Activate your account";
@@ -56,6 +58,7 @@ public class AuthUserMailSenderImpl implements AuthUserMailSender {
     }
 
     @Override
+    @Async
     public void sendPasswordChangeEmail(AuthUser user, String passwordChangeToken) {
         log.info("Sending password change mail to {} with token {}", user.getEmail(), passwordChangeToken);
         String subject = "AlgaShop - Change your password";

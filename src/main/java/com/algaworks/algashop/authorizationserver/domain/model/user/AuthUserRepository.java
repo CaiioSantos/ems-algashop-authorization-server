@@ -17,4 +17,6 @@ public interface AuthUserRepository extends JpaRepository<AuthUser, UUID> {
     boolean existsByEmail(String email);
 
     Page<AuthUser> findAllByEmailAndType(String email, AuthUserType type, Pageable pageable);
+
+    Optional<AuthUser> findByVerificationToken(String hashedToken);
 }

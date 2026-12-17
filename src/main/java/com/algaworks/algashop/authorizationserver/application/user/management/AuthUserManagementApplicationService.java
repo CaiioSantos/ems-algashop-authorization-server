@@ -1,12 +1,11 @@
 package com.algaworks.algashop.authorizationserver.application.user.management;
 
 import com.algaworks.algashop.authorizationserver.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.authorizationserver.application.user.UserAccountProperties;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserQueryService;
-import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
-import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserRepository;
-import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserType;
+import com.algaworks.algashop.authorizationserver.domain.model.user.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -25,8 +24,10 @@ import java.util.UUID;
 public class AuthUserManagementApplicationService {
 
     private final AuthUserRepository authUserRepository;
-    private final PasswordEncoder passwordEncoder;
     private final SecurityCheckApplicationService securityCheckApplicationService;
+    private final UserAccountProperties userAccountProperties;
+    private final AuthUserPasswordManager passwordManager ;
+    private final VerificationTokenHasher tokenHasher;
 
     public AuthUserOutput createUser(AuthUserInput input) {
         if (!securityCheckApplicationService.canRegisterUserOfType(input.getType())) {
@@ -36,12 +37,16 @@ public class AuthUserManagementApplicationService {
         if (authUserRepository.existsByEmail(input.getEmail())) {
             throw new AuthUserEmailAlreadyInUseException("User with email " + input.getEmail() + " already exists");
         }
-        String tempPassword = RandomStringUtils.secure().nextAlphanumeric(12);
-        System.out.println("Temporary password for user " + input.getEmail() + ": " + tempPassword);
-        String passwordHash = passwordEncoder.encode(tempPassword);
         AuthUser user = AuthUser.brandNew(
-                input.getName(), input.getEmail(), passwordHash, input.getType()
+                input.getName(),
+                input.getEmail(),
+                passwordManager,
+                input.getType()
         );
+
+        String plainToken = user.generateVerificationToken(userAccountProperties.getToken().getActivationTtl(), tokenHasher);
+        // vamos implementar o envio do token para o email do usuário aqui
+        System.out.println("Token de ativação para o usuário " + user.getEmail() + ": " + plainToken);
         return AuthUserOutput.from(authUserRepository.save(user));
     }
 

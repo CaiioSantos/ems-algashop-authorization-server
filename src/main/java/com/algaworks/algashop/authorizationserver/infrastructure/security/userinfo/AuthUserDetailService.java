@@ -20,7 +20,7 @@ public class AuthUserDetailService implements UserDetailsService {
         AuthUser authUser = authUserRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
         return User.withUsername(email)
                 .password(authUser.getPassword())
-                .disabled(!authUser.isEnabled())
+                .disabled(authUser.isDisabled())
                 .build();
     }
 }

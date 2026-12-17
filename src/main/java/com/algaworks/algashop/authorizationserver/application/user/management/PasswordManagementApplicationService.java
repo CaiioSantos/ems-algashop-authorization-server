@@ -1,6 +1,7 @@
 package com.algaworks.algashop.authorizationserver.application.user.management;
 
 import com.algaworks.algashop.authorizationserver.application.user.UserAccountProperties;
+import com.algaworks.algashop.authorizationserver.application.user.mail.AuthUserMailSender;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserPasswordManager;
@@ -22,6 +23,7 @@ public class PasswordManagementApplicationService {
     private final UserAccountProperties userAccountProperties;
     private final AuthUserPasswordManager authUserPasswordManager;
     private final VerificationTokenHasher tokenHasher;
+    private final AuthUserMailSender authUserMailSender;
 
 
     public void changePasswordWithToken(String plainToken, String newPlainPassword) {
@@ -41,10 +43,23 @@ public class PasswordManagementApplicationService {
 
     public void requestPasswordChange(UUID userId) {
         AuthUser authUser = authUserRepository.findById(userId)
-                .orElseThrow(() -> new AuthUserNotFoundException("User not found with ID: " + userId));
+                .orElseThrow(() -> new AuthUserNotFoundException(userId));
 
-        String plainToken = authUser.generateVerificationToken(userAccountProperties.getToken().getPasswordResetTtl(), tokenHasher);
-        System.out.println("Password reset token for user " + authUser.getEmail() + ": " + plainToken);
+        requestPasswordChange(authUser);
+    }
+
+    public void requestPasswordChange(String email) {
+        AuthUser authUser = authUserRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthUserNotFoundException(email));
+        requestPasswordChange(authUser);
+    }
+
+    private void requestPasswordChange(AuthUser authUser) {
+        String plainToken = authUser.generateVerificationToken(
+                userAccountProperties.getToken().getPasswordResetTtl(), tokenHasher);
+
+        authUserMailSender.sendPasswordChangeEmail(authUser, plainToken);
+
         authUserRepository.save(authUser);
     }
 }

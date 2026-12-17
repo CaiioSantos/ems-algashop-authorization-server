@@ -2,6 +2,7 @@ package com.algaworks.algashop.authorizationserver.application.user.management;
 
 import com.algaworks.algashop.authorizationserver.application.security.SecurityCheckApplicationService;
 import com.algaworks.algashop.authorizationserver.application.user.UserAccountProperties;
+import com.algaworks.algashop.authorizationserver.application.user.mail.AuthUserMailSender;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserQueryService;
@@ -29,6 +30,8 @@ public class AuthUserManagementApplicationService {
     private final AuthUserPasswordManager passwordManager ;
     private final VerificationTokenHasher tokenHasher;
 
+    private final AuthUserMailSender authUserMailSender;
+
     public AuthUserOutput createUser(AuthUserInput input) {
         if (!securityCheckApplicationService.canRegisterUserOfType(input.getType())) {
             throw new AuthUserTypeNotAllowedException("Cannot register user of type: " + input.getType());
@@ -45,8 +48,7 @@ public class AuthUserManagementApplicationService {
         );
 
         String plainToken = user.generateVerificationToken(userAccountProperties.getToken().getActivationTtl(), tokenHasher);
-        // vamos implementar o envio do token para o email do usuário aqui
-        System.out.println("Token de ativação para o usuário " + user.getEmail() + ": " + plainToken);
+        authUserMailSender.sendActivationMail(user, plainToken);
         return AuthUserOutput.from(authUserRepository.save(user));
     }
 

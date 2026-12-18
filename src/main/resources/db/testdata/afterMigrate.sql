@@ -22,6 +22,15 @@ VALUES('019d7764-3b02-70d3-8caf-8d2f02a4b4c2', 'jeff.roman@algashop.com', '{bcry
 
 
 INSERT INTO auth_user_type_client_scope (auth_user_type, client_id, scope) VALUES
+('CUSTOMER', 'algashop-ecommerce-web', 'openid'),
+('CUSTOMER', 'algashop-ecommerce-web', 'credit-cards:read'),
+('CUSTOMER', 'algashop-ecommerce-web', 'credit-cards:write'),
+('CUSTOMER', 'algashop-ecommerce-web', 'orders:read'),
+('CUSTOMER', 'algashop-ecommerce-web', 'orders:write'),
+('CUSTOMER', 'algashop-ecommerce-web', 'customers:read'),
+('CUSTOMER', 'algashop-ecommerce-web', 'customers:write'),
+('CUSTOMER', 'algashop-ecommerce-web', 'shopping-carts:read'),
+('CUSTOMER', 'algashop-ecommerce-web', 'shopping-carts:write'),
 ('MANAGER', 'algashop-admin-web', 'openid'),
 ('MANAGER', 'algashop-admin-web', 'products:read'),
 ('MANAGER', 'algashop-admin-web', 'products:write'),

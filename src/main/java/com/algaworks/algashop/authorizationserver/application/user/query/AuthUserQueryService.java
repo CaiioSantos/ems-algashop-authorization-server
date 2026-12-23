@@ -1,5 +1,7 @@
 package com.algaworks.algashop.authorizationserver.application.user.query;
 
+import com.algaworks.algashop.authorizationserver.application.user.management.MyUserUpdateInput;
+
 import java.util.UUID;
 
 

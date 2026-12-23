@@ -5,18 +5,13 @@ import com.algaworks.algashop.authorizationserver.application.user.UserAccountPr
 import com.algaworks.algashop.authorizationserver.application.user.mail.AuthUserMailSender;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
-import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserQueryService;
 import com.algaworks.algashop.authorizationserver.domain.model.user.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.RandomStringUtils;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.file.AccessDeniedException;
 import java.util.UUID;
 
 @Service
@@ -78,6 +73,33 @@ public class AuthUserManagementApplicationService {
 
         if (!securityCheckApplicationService.canChangeUserType(user.getType(), input.getType())) {
             throw new AccessDeniedException("Cannot change user type from " + user.getType() + " to " + input.getType());
+        }
+    }
+
+    public AuthUserOutput updateProfile(UUID id, MyUserUpdateInput updatedProfile) throws AccessDeniedException {
+        AuthUser user = authUserRepository.findById(id)
+                .orElseThrow(() -> new AuthUserNotFoundException("User not found with id: " + id));
+
+        if (!securityCheckApplicationService.canEditUser(user.getType(), user.getId())) {
+            throw new AccessDeniedException("Cannot update profile of user with id: " + id);
+        }
+        user.setName(updatedProfile.getName());
+        return AuthUserOutput.from(authUserRepository.save(user));
+    }
+
+    public void deleteProfile(UUID authenticatedUserId) {
+        AuthUser user = authUserRepository.findById(authenticatedUserId)
+                .orElseThrow(() -> new AuthUserNotFoundException("User not found with id: " + authenticatedUserId));
+
+        this.verifyCanArchiveOwnUser(user);
+        user.anonymize();
+        authUserRepository.save(user);
+    }
+
+    private void verifyCanArchiveOwnUser(AuthUser user){
+        if (securityCheckApplicationService.getAuthenticatedUserId().equals(user.getId()) &&
+                user.getType() != AuthUserType.CUSTOMER) {
+            throw new AccessDeniedException("Only CUSTOMER users can delete their own profile");
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.algaworks.algashop.authorizationserver.infrastructure.persistence;
 
+import com.algaworks.algashop.authorizationserver.application.user.management.MyUserUpdateInput;
 import com.algaworks.algashop.authorizationserver.application.user.query.*;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserRepository;

@@ -25,4 +25,15 @@ public class SecurityAnnotations {
     @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("@securityCheck.canAccessOwnProfile()")
     public @interface CanAccessOwnProfile {}
+
+    @Target({ElementType.METHOD, ElementType.TYPE})
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("@securityCheck.canAccessOwnProfile()")
+    public @interface CanOwnProfile {}
+
+    @Target({ElementType.METHOD, ElementType.TYPE})
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("@securityCheck.canAccessOwnProfile() and hasRole('CUSTOMER')")
+    public @interface CanDeleteOwnProfile {
+    }
 }

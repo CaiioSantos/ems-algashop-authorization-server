@@ -1,4 +1,7 @@
 spring:
+  cloud:
+    aws:
+      endpoint: http://algashop-localstack:4566
   datasource:
     url: jdbc:postgresql://algashop-postgres:5432/authorization_server
   jpa:

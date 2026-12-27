@@ -87,9 +87,7 @@ spring:
                 - refresh_token
               client-authentication-methods:
                 - client_secret_basic
-              redirect-uris:
-                - http://algashop.local:9080/login/oauth2/code/algashop-ecommerce-web
-                - https://oauth.pstmn.io/v1/callback
+              redirect-uris: ${auth.params.redirect-uris}
               post-logout-redirect-uris:
                 - http://algashop.local:9080/success-logout
               scopes:

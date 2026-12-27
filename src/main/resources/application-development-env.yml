@@ -2,6 +2,8 @@ spring:
   config:
     import:
       - aws-secretsmanager:/secret/algashop/authorization-server/database?prefix=auth.secret.datasource.
+      - aws-parameterstore:/config/algashop/authorization-server?prefix=auth.params
+      - aws-parameterstore:/config/algashop/shared?prefix=shared.params
   cloud:
     aws:
       credentials:
@@ -16,7 +18,7 @@ spring:
   session:
     store-type: jdbc
   datasource:
-    url: jdbc:postgresql://localhost:5432/authorization_server
+    url: ${auth.params.datasource.url}
     username: ${auth.secret.datasource.username}
     password: ${auth.secret.datasource.password}
   jpa:
@@ -26,11 +28,11 @@ spring:
     locations: classpath:db/migration,classpath:db/testdata
     user: ${auth.secret.datasource.username}
     password: ${auth.secret.datasource.password}
-    url: jdbc:postgresql://localhost:5432/authorization_server
+    url: ${auth.params.datasource.url}
   security:
     oauth2:
       authorizationserver:
-        issuer: http://auth.algashop.local:8081
+        issuer: ${shared.params.auth-server-url}
         client:
           algashop-test-client:
             registration:
@@ -39,7 +41,7 @@ spring:
                 - client_credentials
               client-authentication-methods:
                 - client_secret_basic
-              client-secret: "{noop}testing123"
+              client-secret: ${auth.params.clients.algashop-test.secret}
               scopes:
                 - products:read
                 - products:write

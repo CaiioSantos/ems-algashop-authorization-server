@@ -1,7 +1,7 @@
 spring:
   config:
     import:
-      - aws-secretsmanager:/secret/algashop/authorization-server/database?prefix=auth.secret.datasource.
+      - aws-secretsmanager:/secret/algashop/authorization-server/database?prefix=auth.secrets.datasource.
       - aws-secretsmanager:/config/algashop/authorization-server/rsa-key?prefix=jwk.
       - aws-parameterstore:/config/algashop/authorization-server?prefix=auth.params
       - aws-parameterstore:/config/algashop/shared?prefix=shared.params
@@ -10,25 +10,25 @@ spring:
       credentials:
         access-key: test
         secret-key: test
-      endpoint: http://localhost:4566
       region:
         static: us-east-1
+      endpoint: http://algashop-localstack:4566
   mail:
-    host: localhost
-    port: 1025
+    host: ${auth.params.mail.host}
+    port: ${auth.params.mail.port}
   session:
     store-type: jdbc
   datasource:
     url: ${auth.params.datasource.url}
-    username: ${auth.secret.datasource.username}
-    password: ${auth.secret.datasource.password}
+    username: ${auth.secrets.datasource.username}
+    password: ${auth.secrets.datasource.password}
   jpa:
-    show-sql: true
+    show-sql: ${auth.params.jpa.show-sql}
   flyway:
     enabled: true
     locations: classpath:db/migration,classpath:db/testdata
-    user: ${auth.secret.datasource.username}
-    password: ${auth.secret.datasource.password}
+    user: ${auth.secrets.datasource.username}
+    password: ${auth.secrets.datasource.password}
     url: ${auth.params.datasource.url}
   security:
     oauth2:
@@ -71,7 +71,7 @@ spring:
                 - client_credentials
               client-authentication-methods:
                 - client_secret_basic
-              client-secret: "{noop}secret123"
+              client-secret: ${auth.params.clients.algashop-ordering-service.secret}
               scopes:
                 - products:read
             token:
@@ -80,7 +80,7 @@ spring:
           algashop-ecommerce-web-client:
             registration:
               client-id: algashop-ecommerce-web
-              client-secret: "{noop}ecommerce123"
+              client-secret: ${auth.params.clients.algashop-ecommerce-web.secret}
               client-name: AlgaShop Ecommerce
               authorization-grant-types:
                 - authorization_code
@@ -88,8 +88,7 @@ spring:
               client-authentication-methods:
                 - client_secret_basic
               redirect-uris: ${auth.params.redirect-uris}
-              post-logout-redirect-uris:
-                - http://algashop.local:9080/success-logout
+              post-logout-redirect-uris: ${auth.params.clients.algashop-ecommerce-web.post-logout-redirect-uris}
               scopes:
                 - credit-cards:read
                 - credit-cards:write
@@ -114,12 +113,12 @@ spring:
                 - client_credentials
               client-authentication-methods:
                 - client_secret_basic
-              client-secret: "{noop}m2m123"
+              client-secret: ${auth.params.clients.algashop-ecommerce-m2m.secret}
               scopes:
                 - products:read
                 - categories:read
                 - users:write
-                - shipping-costs:read
+                - shipping-costs:preview
             token:
               access-token-time-to-live: 15m
           algashop-admin-web-client:
@@ -130,12 +129,8 @@ spring:
                 - authorization_code
               client-authentication-methods:
                 - none # Client público sem autenticação
-              redirect-uris:
-                - https://oauth.pstmn.io/v1/callback
-                - http://admin.algashop.local:4200
-                - http://admin.algashop.local:4200/silent-refresh.html
-              post-logout-redirect-uris:
-                - http://admin.algashop.local:4200
+              redirect-uris: ${auth.params.clients.algashop-admin-web.redirect-uris}
+              post-logout-redirect-uris: ${auth.params.clients.algashop-admin-web.post-logout-redirect-uris}
               scopes:
                 - products:read
                 - products:write
@@ -149,7 +144,7 @@ spring:
                 - users:read
                 - users:write
                 - openid
-            require-authorization-consent: true
+            require-authorization-consent: false
             require-proof-key: true #PKCE
             token:
               access-token-time-to-live: 5m
@@ -161,28 +156,28 @@ algashop:
       activation-ttl: PT24H
       password-reset-ttl: PT2H
     mail:
-        from: AlgaShop <no-reply@algashop.com>
-        password-change-url: http://auth.algashop.local:8081/change-password
+      from: ${auth.params.user-account.mail.from}
+      password-change-url: ${auth.params.user-account.password-change-url}
   security:
-    defaultRedirectUri: http://algashop.local:9080
+    defaultRedirectUri: ${auth.params.security.defaultRedirectUri}
     cors:
-      allowedOrigins:
-        - http://admin.algashop.local:4200
+      allowedOrigins: ${auth.params.security.cors.allowedOrigins}
     cookie:
-      secure: false
-      sameSite: lax
-      domainName: algashop.local
+      secure: ${auth.params.security.cookie.secure}
+      sameSite: ${auth.params.security.cookie.sameSite}
+      domainName: ${auth.params.security.cookie.domainName}
     csp:
-      policyDirectives: frame-ancestors 'self' http://admin.algashop.local:4200 http://auth.algashop.local:8081
-
+      policyDirectives: ${auth.params.security.csp.policyDirectives}
 logging:
   level:
-    org.springframework.security: TRACE
-
+    org.springframework.security: ${auth.params.logging.security-level}
 
 management:
   info:
     env.enabled: true
+  health:
+    redis:
+      enabled: false
   endpoints:
     web:
       exposure:
